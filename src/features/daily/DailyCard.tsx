@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
-import type { DailyStatus } from "@/features/daily/daily";
+import { type DailyStatus, utcDay } from "@/features/daily/daily";
 import type { Translator } from "@/i18n/translator";
 import { timeLeftText } from "@/lib/dates";
 import { useUtcDay } from "@/lib/useUtcDay";
@@ -80,9 +80,10 @@ export function DailyCard({
 
   const { day, msLeft } = useUtcDay(serverNow);
   const router = useRouter();
-  const stale = status != null && status.day !== day;
+  const stale = utcDay(new Date(serverNow)) !== day;
 
-  // A new UTC day started while the hub was open: read today's status.
+  // A new UTC day started since the server rendered the hub (left open, or
+  // kept in the router's cache, #471): read today's hub, for a guest too.
   useEffect(() => {
     if (stale) {
       router.refresh();

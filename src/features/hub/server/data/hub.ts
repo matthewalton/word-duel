@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 
 import type { CoachTip } from "@/features/coach/coachTip";
-import type { DailyStatus } from "@/features/daily/daily";
+import { type DailyStatus, untilNextDay } from "@/features/daily/daily";
 import { shownPackId } from "@/features/language/packCookie";
 
 import { getCurrentUser } from "../../../../server/data/user";
@@ -23,16 +23,19 @@ export type HubData = {
 /**
  * The server's clock, read in a cache scope (a prerender for a prefetch may
  * not read the time outside one). Only hydration reads it, and a fresh page
- * load reads it again, so it may live as long as the hub's other data: a
- * shorter life would cut the browser's cache window for the whole hub (the
- * route keeps its shortest). The browser's clock takes over once the hub is up.
+ * load reads it again, so it lives as long as the hub's other data, until the
+ * UTC day turns over (#471): a shorter life would cut the browser's cache
+ * window for the whole hub (the route keeps its shortest). The browser's
+ * clock takes over once the hub is up.
  */
 // eslint-disable-next-line @typescript-eslint/require-await -- "use cache" needs an async function.
 export async function readNow(): Promise<number> {
   "use cache: private";
-  cacheLife("minutes");
+  const now = new Date();
 
-  return Date.now();
+  cacheLife(untilNextDay(now));
+
+  return now.getTime();
 }
 
 /** The hub's daily status and Stik's tip for the chosen pack, read in parallel. */

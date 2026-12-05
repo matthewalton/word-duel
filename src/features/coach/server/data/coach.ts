@@ -21,7 +21,7 @@ import {
   type HubStats,
   hubTip,
 } from "@/features/coach/coachTip";
-import { utcDay } from "@/features/daily/daily";
+import { untilNextDay, utcDay } from "@/features/daily/daily";
 import {
   gotDown,
   slowWord,
@@ -227,16 +227,16 @@ const rotationSeed = (userId: string) =>
  * picked from the account's stats in this pack, with the word note of a
  * word it names. Private, and updated with
  * any of the tags of the stats it reads (a duel, a daily run or a best).
- * Its client stale time (5 minutes) is the coach bubble's cache window: a hub
- * restored from the browser's cache within it shows the tip at once, a hub
- * loaded after it plays the arrival again.
+ * It is kept until the UTC day turns over, the hub's cache window (#471): a
+ * hub restored from the browser's cache shows the tip at once, a hub loaded
+ * fresh plays the arrival again.
  */
 export async function loadHubTip(
   userId: string | null,
   packId: string,
 ): Promise<CoachTip> {
   "use cache: private";
-  cacheLife("minutes");
+  cacheLife(untilNextDay(new Date()));
   cacheTag(WORDBOOK_TAG, DAILY_TAG, BESTS_TAG);
 
   const today = utcDay(new Date());

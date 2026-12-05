@@ -40,6 +40,18 @@ export function secondsUntilNextDay(now: Date): number {
 }
 
 /**
+ * A `cacheLife` that ends at the next UTC midnight, when a new challenge
+ * starts. At least 5 minutes of it lets a page's prefetch carry the account
+ * data that uses it, so the hub shows at once (#471); a server action that
+ * changes what it shows (`updateTag`, a pack chosen) clears it sooner.
+ */
+export function untilNextDay(now: Date) {
+  const seconds = secondsUntilNextDay(now);
+
+  return { stale: seconds, revalidate: seconds, expire: seconds };
+}
+
+/**
  * The day's words for a pack: a seeded shuffle of its prompt cards (so a
  * prompt shared by two words is asked once), the first of each card. The same
  * for every player, in the same order.

@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import {
   type DailyStatus,
   dailyStatusOf,
-  secondsUntilNextDay,
+  untilNextDay,
 } from "@/features/daily/daily";
 
 import { getDb } from "../../../../server/db";
@@ -41,9 +41,7 @@ export async function loadDailyStatus(
   packId: string,
 ): Promise<DailyStatus> {
   "use cache: private";
-  const seconds = secondsUntilNextDay(new Date());
-
-  cacheLife({ stale: seconds, revalidate: seconds, expire: seconds });
+  cacheLife(untilNextDay(new Date()));
   cacheTag(DAILY_TAG);
 
   return readDailyStatus(userId, packId);

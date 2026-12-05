@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 
+import { untilNextDay } from "@/features/daily/daily";
 import { shownPackId } from "@/features/language/packCookie";
 
 import { readChosenPack } from "../../features/language/server/chosenPack";
@@ -29,10 +30,10 @@ export type Screen = {
 
 const GUEST: ScreenAccount = { user: null, bests: null, missedCount: null };
 
-/** `readMissedCount`, private and updated with the Wordbook when a duel is recorded. */
+/** `readMissedCount`, private and updated with the Wordbook when a duel is recorded, kept no longer than the UTC day (#471). */
 async function loadMissedCount(userId: string, packId: string) {
   "use cache: private";
-  cacheLife("minutes");
+  cacheLife(untilNextDay(new Date()));
   cacheTag(WORDBOOK_TAG);
 
   return readMissedCount(userId, packId);

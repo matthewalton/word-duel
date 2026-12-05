@@ -141,7 +141,7 @@ async function writeRounds(
   // The players' next Wordbook visit reads the new rounds. Only a server
   // action can clear a browser's private copy, so an account whose own
   // request didn't land the write (a rival's answer, the deadline in a
-  // poll) may see its cached page for the few minutes it is kept.
+  // poll) keeps its cached pages until it leaves the room (`leaveRoom`).
   revalidateTag(WORDBOOK_TAG, { expire: 0 });
 }
 

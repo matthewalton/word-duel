@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
 
-import { dailyWords, utcDay } from "@/features/daily/daily";
+import { dailyWords, untilNextDay, utcDay } from "@/features/daily/daily";
 import { knownPackId, PACK_COOKIE } from "@/features/language/packCookie";
 import { type InterfaceLang, interfaceLangFor } from "@/i18n/interfaceLang";
 import { getPackShell, listPacks, loadPack } from "@/packs";
@@ -26,22 +26,26 @@ export async function readChosenPack(): Promise<string | null> {
 export const interfaceLangOf = (packId: string | null): InterfaceLang =>
   interfaceLangFor(packId == null ? null : getPackShell(packId).meta.base.code);
 
-/** Whether the pack has a daily set on this UTC day; the same for every player, so cached by pack and day. */
+/**
+ * Whether the pack has a daily set on this UTC day; the same for every
+ * player, so cached by pack and day, until that day ends.
+ */
 export async function hasDailySet(packId: string, day: string) {
   "use cache";
+  cacheLife(untilNextDay(new Date()));
 
   return dailyWords(await loadPack(packId), day).length > 0;
 }
 
 /**
- * Today's UTC day, the same for every player. Cached for minutes rather than
- * read per request, so the hub's prefetch can include its daily card: just
- * after midnight it may say yesterday for a few minutes.
+ * Today's UTC day, the same for every player. Cached until the day ends
+ * rather than read per request, so the hub's prefetch can include its daily
+ * card.
  */
 // eslint-disable-next-line @typescript-eslint/require-await -- "use cache" needs an async function.
 export async function currentUtcDay(): Promise<string> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife(untilNextDay(new Date()));
 
   return utcDay(new Date());
 }
