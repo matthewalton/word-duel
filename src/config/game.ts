@@ -183,6 +183,14 @@ export interface BotProfile {
   right: number;
   /** Word Strike: the fewest and most pretend guesses it types before its final answer. */
   guesses: readonly [number, number];
+  /** Matching pairs: the fewest and most seconds between its pairs on a shared board. */
+  pairSeconds: readonly [number, number];
+  /** Matching pairs: chance a pair it makes is wrong. */
+  pairWrong: number;
+  /** Typing race: words it finishes per minute. */
+  raceWpm: number;
+  /** Typing race: chance a word it finishes is mistyped. */
+  raceWrong: number;
 }
 
 /**
@@ -198,6 +206,10 @@ export const BOTS = {
     answerAt: [0.7, 1],
     right: 0.65,
     guesses: [0, 1],
+    pairSeconds: [4.5, 6.5],
+    pairWrong: 0.25,
+    raceWpm: 14,
+    raceWrong: 0.1,
   },
   dash: {
     name: "DASH",
@@ -207,6 +219,10 @@ export const BOTS = {
     answerAt: [0.25, 0.55],
     right: 0.55,
     guesses: [1, 2],
+    pairSeconds: [1.8, 3.2],
+    pairWrong: 0.4,
+    raceWpm: 34,
+    raceWrong: 0.22,
   },
   sage: {
     name: "SAGE",
@@ -216,6 +232,10 @@ export const BOTS = {
     answerAt: [0.55, 0.85],
     right: 0.92,
     guesses: [0, 0],
+    pairSeconds: [3, 4.5],
+    pairWrong: 0.05,
+    raceWpm: 24,
+    raceWrong: 0.03,
   },
   blitz: {
     name: "BLITZ",
@@ -225,6 +245,10 @@ export const BOTS = {
     answerAt: [0.2, 0.45],
     right: 0.9,
     guesses: [0, 1],
+    pairSeconds: [1.6, 2.6],
+    pairWrong: 0.08,
+    raceWpm: 42,
+    raceWrong: 0.05,
   },
 } as const satisfies Record<BotId, BotProfile>;
 
@@ -239,6 +263,8 @@ export const BOT_TIMING = {
   guessGapMs: 250,
   /** A final answer due at the very end of the fuse comes this much before it, so it always lands in time. */
   lastAnswerMs: 150,
+  /** Typing race: how long a mistyped word stays in the bubble with its X. */
+  wrongWordHoldMs: 1_000,
 } as const;
 
 /** The countdown's length, 3, 2, 1 and GO. */
