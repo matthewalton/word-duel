@@ -15,18 +15,17 @@ import {
   BOTS,
   versusFuse,
 } from "../../config/game.ts";
-import type { BotMinigameId } from "../../game/minigames/shared/ids.ts";
 import type { Round } from "../../game/types.ts";
 import { seededRandom } from "../../lib/random.ts";
 import { loadPack } from "../../packs/index.ts";
 import { dealDraw, isRightAnswer, roomRound } from "../versus/versusRounds.ts";
-import { botMoment, planBotRound } from "./botPlan.ts";
+import { botMoment, type BotRoundMinigameId, planBotRound } from "./botPlan.ts";
 
 const pack = await loadPack("ko-en");
 const fuseMs = versusFuse(0);
 
 /** The `n`th round a hard room of this game deals. */
-function dealt(minigame: BotMinigameId, n = 0): Round {
+function dealt(minigame: BotRoundMinigameId, n = 0): Round {
   const settings = {
     minigame,
     direction: "toTarget",
@@ -40,7 +39,7 @@ function dealt(minigame: BotMinigameId, n = 0): Round {
 
 const plan = (
   bot: BotProfile,
-  minigame: BotMinigameId,
+  minigame: BotRoundMinigameId,
   seed: string,
   round = dealt(minigame),
 ) =>

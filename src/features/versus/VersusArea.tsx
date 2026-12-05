@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { BOTS } from "@/config/game";
 import { useBotChoice } from "@/features/bot/botChoice";
-import { botSearch, isBotMinigame } from "@/features/bot/botGame";
+import { botSearch } from "@/features/bot/botGame";
 import { useSoloSettings } from "@/features/single-player/soloSettings";
 import { useRoomActions } from "@/features/versus/useRoomActions";
 import { raceTextSetting } from "@/game/minigames/typing-race/raceTextSetting";
@@ -26,7 +26,7 @@ import g from "./versusPick.module.css";
  * are the Single player area's remembered ones), or RANDOM with the games
  * ticked on the grid (remembered in this browser), with JOIN and the versus
  * record under it. BOT plays a bot game instead: the bot's level is the
- * difficulty, and only the one-answer games can be picked. A minigame with
+ * difficulty. A minigame with
  * nothing to deal is greyed. `record`: the account's versus record, read with the page.
  */
 export function VersusArea({ record }: { record: SlotRecord }) {
@@ -45,9 +45,9 @@ export function VersusArea({ record }: { record: SlotRecord }) {
       settings: {
         direction,
         difficulty: vsBot ? BOTS[bot].difficulty : settings.difficulty,
-        raceText,
+        // A bot race always runs on WORDS (`botSettings`).
+        raceText: vsBot ? "words" : raceText,
       },
-      vsBot,
     });
   const room = useRoomActions({
     pack,
@@ -83,7 +83,7 @@ export function VersusArea({ record }: { record: SlotRecord }) {
           onChange={setOpponent}
           locked={room.busy != null}
         />
-        {vsBot && isBotMinigame(game) ? (
+        {vsBot ? (
           <BotPanel
             pack={pack}
             bot={bot}
@@ -94,7 +94,7 @@ export function VersusArea({ record }: { record: SlotRecord }) {
             href={`/versus/bot?${botSearch({
               bot,
               game,
-              random: random ? ticked.filter(isBotMinigame) : null,
+              random: random ? ticked : null,
               direction,
             })}`}
           />

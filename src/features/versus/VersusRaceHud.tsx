@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import { RACE } from "@/config/game";
 import { clockText } from "@/game/minigames/typing-race/race";
@@ -17,18 +18,24 @@ const laneFill = (finished: number) =>
 /**
  * The versus race's HUD (board TrVsDesk): YOU and your words right, the
  * time left, the rival's words right and name; under it a progress lane per
- * seat in the seat colours, the rival's dashed.
+ * seat in the seat colours, the rival's dashed. A bot game adds the bot's
+ * face before its name and its bubble on a line of its own under it.
  */
 export function VersusRaceHud({
   you,
   rival,
   rivalName,
   secondsLeft,
+  rivalFace,
+  rivalBubble,
 }: {
   you: RaceProgress;
   rival: RaceProgress;
   rivalName: string;
   secondsLeft: number;
+  /** A bot game: the bot's face and its bubble. */
+  rivalFace?: ReactNode;
+  rivalBubble?: ReactNode;
 }) {
   const t = useTranslations();
 
@@ -67,31 +74,50 @@ export function VersusRaceHud({
           >
             {rival.right}
           </span>
+          {rivalFace}
           <span className={vr.rivalName}>{rivalName}</span>
         </span>
+        {rivalBubble && <div className={vr.bubbleRow}>{rivalBubble}</div>}
       </div>
-      <div
-        role="img"
-        className={vr.lanes}
-        aria-label={t("race.lanesAria", {
-          you: you.finished,
-          rival: rivalName,
-          theirs: rival.finished,
-        })}
-      >
-        <span className={vr.lane}>
-          <span
-            className={`${vr.fill} ${vr.youFill}`}
-            style={{ width: `${laneFill(you.finished)}%` }}
-          />
-        </span>
-        <span className={vr.lane}>
-          <span
-            className={`${vr.fill} ${vr.rivalFill}`}
-            style={{ width: `${laneFill(rival.finished)}%` }}
-          />
-        </span>
-      </div>
+      <RaceLanes you={you} rival={rival} rivalName={rivalName} />
     </>
+  );
+}
+
+/** A progress lane per seat in the seat colours, the rival's dashed. */
+function RaceLanes({
+  you,
+  rival,
+  rivalName,
+}: {
+  you: RaceProgress;
+  rival: RaceProgress;
+  rivalName: string;
+}) {
+  const t = useTranslations();
+
+  return (
+    <div
+      role="img"
+      className={vr.lanes}
+      aria-label={t("race.lanesAria", {
+        you: you.finished,
+        rival: rivalName,
+        theirs: rival.finished,
+      })}
+    >
+      <span className={vr.lane}>
+        <span
+          className={`${vr.fill} ${vr.youFill}`}
+          style={{ width: `${laneFill(you.finished)}%` }}
+        />
+      </span>
+      <span className={vr.lane}>
+        <span
+          className={`${vr.fill} ${vr.rivalFill}`}
+          style={{ width: `${laneFill(rival.finished)}%` }}
+        />
+      </span>
+    </div>
   );
 }

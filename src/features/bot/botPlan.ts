@@ -7,7 +7,7 @@
  */
 import { BOT_TIMING, type BotProfile } from "../../config/game.ts";
 import { builtSentence } from "../../game/minigames/sentence-building/sentenceBuildingRounds.ts";
-import type { BotMinigameId } from "../../game/minigames/shared/ids.ts";
+import type { VersusMinigameId } from "../../game/minigames/shared/ids.ts";
 import type { Round } from "../../game/types.ts";
 import { shuffle } from "../../lib/random.ts";
 import { askableWords } from "../../packs/index.ts";
@@ -29,6 +29,12 @@ export interface BotPlan {
   /** Word Strike's pretend guesses, in order; none in the other games. */
   guesses: BotGuess[];
 }
+
+/** The bot games dealt in one-answer rounds: Matching pairs (`botBoard`) and Typing race (`botRace`) play their own way. */
+export type BotRoundMinigameId = Exclude<
+  VersusMinigameId,
+  "matching-pairs" | "typing-race"
+>;
 
 type Random = () => number;
 
@@ -117,7 +123,7 @@ function swappedSentence(
 function wrongAnswer(
   pack: LanguagePack,
   round: Round,
-  minigame: BotMinigameId,
+  minigame: BotRoundMinigameId,
   random: Random,
 ): string | undefined {
   switch (minigame) {
@@ -171,7 +177,7 @@ export function planBotRound({
   bot: BotProfile;
   pack: LanguagePack;
   round: Round;
-  minigame: BotMinigameId;
+  minigame: BotRoundMinigameId;
   fuseMs: number;
   random: Random;
 }): BotPlan {

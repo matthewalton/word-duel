@@ -543,6 +543,8 @@ export const en = {
     missed: "MISSED",
     /** The bot's wrong answer in its bubble, for screen readers. */
     wrongAria: "{rival} answered {answer}: wrong",
+    /** The X alone in the bot's bubble on a Matching pairs board, for screen readers. */
+    wrongPairAria: "{rival} made a wrong pair",
     playAgain: "PLAY AGAIN",
     back: "BACK",
   },

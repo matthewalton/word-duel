@@ -10,6 +10,13 @@
   padding: calc(13px * var(--s)) calc(24px * var(--s)) calc(10px * var(--s));
 }
 
+/* A bot game: the bot's bubble on a line of its own, under its side. */
+.bubbleRow {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
 .who {
   display: flex;
   gap: calc(14px * var(--s));

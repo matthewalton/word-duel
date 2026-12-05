@@ -10,6 +10,7 @@ import { boardFuseMs, FUSE_SEGMENTS, RULES, VERSUS } from "@/config/game";
 
 import { type BoardClock, boardClockId, clockFor } from "./boardClock";
 import type { DuelAction, DuelState } from "./duel";
+import type { Side } from "./types";
 
 /**
  * A solo duel's clock, shared by every solo controller (`useDuel`,
@@ -17,18 +18,21 @@ import type { DuelAction, DuelState } from "./duel";
  * pairs' animations, and holding each outcome on screen before the next
  * round or game over. A bot game (`state.versus`) plays by versus rules: time
  * running out breaks no heart, and every outcome holds as long as a room's. `begin` runs on GO and deals the first round;
- * `advance` deals the next one.
+ * `advance` deals the next one. `timeoutLoser`: a bot game's shared Matching
+ * pairs board, whose fuse running out breaks the heart of the side with fewer pairs.
  */
 export function useRoundClock({
   state,
   dispatch,
   begin,
   advance,
+  timeoutLoser,
 }: {
   state: DuelState;
   dispatch: Dispatch<DuelAction>;
   begin: () => void;
   advance: () => void;
+  timeoutLoser?: () => Side | null;
 }) {
   const [fuseLit, setFuseLit] = useState(FUSE_SEGMENTS);
 
@@ -42,6 +46,9 @@ export function useRoundClock({
   const waiting = !state.promptSpoken || state.gauntlet?.intro === true;
   const gauntletRound = state.gauntlet?.round ?? null;
   const { versus } = state;
+  const loserOnTimeout = useEffectEvent((): Side | null =>
+    timeoutLoser ? timeoutLoser() : versus ? null : "you",
+  );
 
   useEffect(() => {
     if (state.phase !== "playing" || waiting) {
@@ -71,7 +78,7 @@ export function useRoundClock({
         setFuseLit(0);
         dispatch({
           type: "resolve",
-          loser: versus ? null : "you",
+          loser: loserOnTimeout(),
           reason: "timeout",
           at: performance.now(),
         });

@@ -6,13 +6,14 @@
  */
 import { BOT_IDS, type BotId, BOTS, DEFAULT_BOT } from "../../config/game.ts";
 import {
-  BOT_MINIGAME_IDS,
-  type BotMinigameId,
+  VERSUS_MINIGAME_IDS,
+  type VersusMinigameId,
 } from "../../game/minigames/shared/ids.ts";
 import type { Direction, Round } from "../../game/types.ts";
 import { seededRandom } from "../../lib/random.ts";
 import type { LanguagePack } from "../../packs/types.ts";
 import {
+  dealDraw,
   drawGame,
   roomRound,
   type RoomSettings,
@@ -21,9 +22,9 @@ import {
 export interface BotSetup {
   bot: BotId;
   /** The game picked; under RANDOM, the one picked before it. */
-  game: BotMinigameId;
+  game: VersusMinigameId;
   /** RANDOM's ticked games, two or more; null for one fixed game. */
-  random: BotMinigameId[] | null;
+  random: VersusMinigameId[] | null;
   /** Word Strike's direction. */
   direction: Direction;
 }
@@ -33,8 +34,8 @@ type SearchParams = Partial<Record<string, string | string[]>>;
 
 const isBotId = (v: unknown): v is BotId => BOT_IDS.some((id) => id === v);
 
-export const isBotMinigame = (v: unknown): v is BotMinigameId =>
-  BOT_MINIGAME_IDS.some((id) => id === v);
+const isVersusMinigame = (v: unknown): v is VersusMinigameId =>
+  VERSUS_MINIGAME_IDS.some((id) => id === v);
 
 const one = (v: string | string[] | undefined) =>
   Array.isArray(v) ? v.at(0) : v;
@@ -43,11 +44,11 @@ const one = (v: string | string[] | undefined) =>
 export function parseBotSetup(params: SearchParams): BotSetup {
   const bot = one(params.bot);
   const game = one(params.game);
-  const ticked = (one(params.random) ?? "").split(",").filter(isBotMinigame);
+  const ticked = (one(params.random) ?? "").split(",").filter(isVersusMinigame);
 
   return {
     bot: isBotId(bot) ? bot : DEFAULT_BOT,
-    game: isBotMinigame(game) ? game : "word-strike",
+    game: isVersusMinigame(game) ? game : "word-strike",
     random: ticked.length >= 2 ? ticked : null,
     direction: one(params.direction) === "toBase" ? "toBase" : "toTarget",
   };
@@ -72,8 +73,8 @@ export function botSearch(setup: BotSetup): string {
 export const botSettings = (
   bot: BotId,
   direction: Direction,
-  minigame: BotMinigameId,
-): RoomSettings & { minigame: BotMinigameId } => ({
+  minigame: VersusMinigameId,
+): RoomSettings & { minigame: VersusMinigameId } => ({
   minigame,
   direction,
   difficulty: BOTS[bot].difficulty,
@@ -84,8 +85,8 @@ export const botSettings = (
 export function drawBotGame(
   pack: LanguagePack,
   setup: BotSetup,
-  previous: BotMinigameId | null,
-): BotMinigameId {
+  previous: VersusMinigameId | null,
+): VersusMinigameId {
   if (!setup.random) {
     return setup.game;
   }
@@ -97,16 +98,42 @@ export function drawBotGame(
     previous,
   );
 
-  return isBotMinigame(drawn) ? drawn : setup.game;
+  return drawn ?? setup.game;
 }
 
-/** A dealt prompt as a round, its options ordered from the match's seed (versus's `roomRound`). */
+/** A round's rank from its seed, as the server's from its room and round: it orders options and keys a board's tiles. */
+export const botRank =
+  (seed: string) =>
+  (option: string): string =>
+    seededRandom(`${seed}:${option}`)().toFixed(9);
+
+/** A dealt prompt as a round, its options ordered from the round's seed (versus's `roomRound`). */
 export const botRound = (
   pack: LanguagePack,
   settings: RoomSettings,
   promptId: string,
   seed: string,
-): Round =>
-  roomRound(pack, settings, promptId, (option) =>
-    seededRandom(`${seed}:${option}`)().toFixed(9),
-  );
+): Round => roomRound(pack, settings, promptId, botRank(seed));
+
+/** One match against the bot: its game, the prompts it deals, and the seed its rounds and the bot's play come from. */
+export interface BotMatch {
+  game: VersusMinigameId;
+  seed: string;
+  draw: string[];
+}
+
+/** The next match: its game drawn (never `previous` under RANDOM while another can deal), its prompts dealt, a fresh seed. */
+export function newBotMatch(
+  pack: LanguagePack,
+  setup: BotSetup,
+  previous: VersusMinigameId | null,
+): BotMatch {
+  const game = drawBotGame(pack, setup, previous);
+
+  return {
+    game,
+    // The seed shows nowhere: it only keeps a match's rounds and the bot's play together.
+    seed: crypto.randomUUID(),
+    draw: dealDraw(pack, botSettings(setup.bot, setup.direction, game)),
+  };
+}

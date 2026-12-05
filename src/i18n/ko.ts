@@ -450,6 +450,7 @@ export const ko = {
     thinkingAria: "{rival} 답하는 중",
     missed: "틀림",
     wrongAria: "{rival} 오답: {answer}",
+    wrongPairAria: "{rival} 짝 틀림",
     playAgain: "다시 하기",
     back: "뒤로",
   },

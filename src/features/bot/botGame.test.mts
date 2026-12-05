@@ -55,18 +55,27 @@ describe("bot game setup", () => {
     assert.deepEqual(
       parseBotSetup({
         bot: "stik",
-        game: "matching-pairs",
-        random: "typing-race,listening",
+        game: "chess",
+        random: "chess,listening",
         direction: "sideways",
       }),
       { bot: "dash", game: "word-strike", random: null, direction: "toTarget" },
     );
   });
 
-  it("keeps only bot games among RANDOM's ticks", () => {
+  it("plays every versus game, Matching pairs and Typing race too", () => {
+    assert.equal(
+      parseBotSetup({ game: "matching-pairs" }).game,
+      "matching-pairs",
+    );
+    assert.equal(parseBotSetup({ game: "typing-race" }).game, "typing-race");
+  });
+
+  it("keeps only versus games among RANDOM's ticks", () => {
     assert.deepEqual(
-      parseBotSetup({ random: "gap-guard,matching-pairs,listening" }).random,
-      ["gap-guard", "listening"],
+      parseBotSetup({ random: "gap-guard,chess,matching-pairs,typing-race" })
+        .random,
+      ["gap-guard", "matching-pairs", "typing-race"],
     );
   });
 
