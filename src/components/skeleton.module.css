@@ -1,0 +1,40 @@
+/*
+ * A screen's skeleton while its page loads (docs/standards.md section 3):
+ * the real layout's classes around flat blocks, no spinner or shimmer.
+ */
+
+/* The one line screen readers hear while the page loads, unseen. */
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Box-less, so the skeleton's parts lay out as the screen's own do. */
+.skeleton {
+  display: contents;
+}
+
+/* Words hold their place unseen until the interface language and the pack
+   are known; borders and blocks drawn in the text colour still show. */
+.skeleton * {
+  -webkit-text-fill-color: transparent;
+}
+
+/* Where a word or a number will be: a flat block. */
+.bar {
+  display: inline-block;
+  flex: none;
+  height: 0.8em;
+  vertical-align: middle;
+  background: var(--track);
+}
+
+/* A block on the dark grid. */
+.dim {
+  background: var(--line);
+  opacity: 0.35;
+}

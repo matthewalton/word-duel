@@ -6,6 +6,7 @@ import { AreaFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
 import { loadGauntletBests } from "@/features/gauntlet/server/data/gauntlet";
 import { SinglePlayerScreen } from "@/features/single-player/SingleArea";
+import { SingleSkeleton } from "@/features/single-player/SingleSkeleton";
 import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
@@ -20,7 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */
 export default function PlayPage() {
   return (
-    <Suspense fallback={<AreaFallback screen="single" />}>
+    <Suspense
+      fallback={
+        <AreaFallback screen="single">
+          <SingleSkeleton />
+        </AreaFallback>
+      }
+    >
       <Area />
     </Suspense>
   );

@@ -3,15 +3,17 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { PageSkeleton } from "@/components/PageSkeleton";
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { DailyScreen } from "@/features/daily/DailyScreen";
+import { DailySkeleton } from "@/features/daily/DailySkeleton";
 import { loadDailyStatus } from "@/features/daily/server/data/daily";
 import { shownPackId } from "@/features/language/packCookie";
 import { hasDailySet } from "@/features/language/server/chosenPack";
 import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { loadScreen } from "@/server/data/screen";
+
+import styles from "@/features/duel/game.module.css";
 
 /** Accounts only, so it is not indexed. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,9 +28,20 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */
 export default function DailyPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<Fallback />}>
       <Daily />
     </Suspense>
+  );
+}
+
+/** The static shell's skeleton of the daily duel, its words unseen until the interface language is known. */
+async function Fallback() {
+  const t = await getShellTranslations();
+
+  return (
+    <div className={styles.page}>
+      <DailySkeleton t={t} />
+    </div>
   );
 }
 

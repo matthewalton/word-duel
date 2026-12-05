@@ -188,6 +188,8 @@ export const en = {
     studyLine: "Your Wordbook",
     leaderboard: "LEADERBOARD",
     leaderboardLine: "Top runs",
+    /** A page's skeleton, for screen readers while the page loads. */
+    loading: "LOADING…",
   },
   /** The Gauntlet leaderboards (`/leaderboard`): best runs per language and mode, this week and all time. */
   leaderboard: {

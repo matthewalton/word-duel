@@ -4,9 +4,12 @@ import { Suspense } from "react";
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { parseBotSetup } from "@/features/bot/botGame";
 import { BotScreen } from "@/features/bot/BotScreen";
+import { BotSkeleton } from "@/features/bot/BotSkeleton";
 import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { loadScreen } from "@/server/data/screen";
+
+import styles from "@/features/duel/game.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getShellTranslations();
@@ -27,9 +30,20 @@ export default function BotGamePage({
   searchParams,
 }: PageProps<"/versus/bot">) {
   return (
-    <Suspense>
+    <Suspense fallback={<Fallback />}>
       <Game searchParams={searchParams} />
     </Suspense>
+  );
+}
+
+/** The static shell's skeleton of the bot game; the bot and the game are in the URL, which the shell can't read. */
+async function Fallback() {
+  const t = await getShellTranslations();
+
+  return (
+    <div className={styles.page}>
+      <BotSkeleton t={t} />
+    </div>
   );
 }
 

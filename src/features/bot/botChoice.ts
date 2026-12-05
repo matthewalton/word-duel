@@ -1,14 +1,7 @@
 import { BOT_IDS, type BotId, DEFAULT_BOT, SETTING_KEYS } from "@/config/game";
 
 import { storedSetting } from "../../lib/storedSetting";
-
-/** Whom the Versus area plays: a person in a room, or a bot (ADR 0021). */
-export type Opponent = "player" | "bot";
-
-export const OPPONENTS = [
-  "player",
-  "bot",
-] as const satisfies readonly Opponent[];
+import { type Opponent, OPPONENTS } from "./opponents";
 
 /** The switch's position and the bot last picked, kept in this browser (ADR 0011); a first visit gets PLAYER, and DASH once BOT is switched on. */
 const opponentSetting = storedSetting<Opponent>(

@@ -5,6 +5,7 @@ import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { AreaScreen } from "@/features/hub/AreaScreen";
 import { LeaderboardScreen } from "@/features/leaderboard/LeaderboardScreen";
+import { LeaderboardSkeleton } from "@/features/leaderboard/LeaderboardSkeleton";
 import { loadLeaderboards } from "@/features/leaderboard/server/data/leaderboard";
 import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
@@ -23,7 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The shell is static; the boards stream in once the chosen pack and the account are read (ADR 0018). */
 export default function LeaderboardPage() {
   return (
-    <Suspense fallback={<AreaFallback screen="leaderboard" />}>
+    <Suspense
+      fallback={
+        <AreaFallback screen="leaderboard">
+          <LeaderboardSkeleton />
+        </AreaFallback>
+      }
+    >
       <Area />
     </Suspense>
   );

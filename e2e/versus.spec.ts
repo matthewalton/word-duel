@@ -186,7 +186,11 @@ versus(
     const code = await roomCode(page);
 
     await rival.goto("/versus");
-    await rival.getByRole("textbox", { name: en.versus.codeLabel }).fill(code);
+    const codeBox = rival.getByRole("textbox", { name: en.versus.codeLabel });
+
+    // Typed before React owns the field, the code is lost and JOIN stays off.
+    await expectHydrated(codeBox);
+    await codeBox.fill(code);
     await rival.getByRole("button", { name: en.versus.joinButton }).click();
 
     // The signed-in player answers first every round; the guest never does.

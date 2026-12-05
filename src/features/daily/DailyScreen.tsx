@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { useAccount } from "@/features/account/useAccount";
 import { DAILY_OPTS } from "@/features/daily/daily";
@@ -13,6 +14,7 @@ import { packVars } from "../../components/packVars";
 import { PortalRoot } from "../../components/ui/PortalRoot";
 import { Duel } from "../duel/Duel";
 import { useChosenPack } from "../language/ChosenPack";
+import { DailySkeleton } from "./DailySkeleton";
 
 import styles from "../duel/game.module.css";
 
@@ -20,9 +22,13 @@ import styles from "../duel/game.module.css";
  * `/daily`: the daily challenge, a solo Word Strike duel over the day's set.
  * `day` is the server's UTC day, read on arrival: the server sent away a
  * guest or a finished account, and lets a run that finishes here stay on its
- * game over.
+ * game over. Until the pack's words arrive it shows the page's skeleton: the
+ * duel's first round is drawn at random, so it can't be rendered on the
+ * server and hydrated, and the skeleton stands in for it instead of
+ * suspending.
  */
 export function DailyScreen({ day }: { day: string }) {
+  const t = useTranslations();
   const router = useRouter();
   const shell = useChosenPack();
   const pack = usePackContent(shell.meta.id);
@@ -40,7 +46,7 @@ export function DailyScreen({ day }: { day: string }) {
       className={styles.page}
       style={{ ...packVars(shell), ...viewportVars(visible) }}
     >
-      {pack && (
+      {pack ? (
         <Duel
           pack={pack}
           minigame={wordStrike}
@@ -51,6 +57,8 @@ export function DailyScreen({ day }: { day: string }) {
           onMenu={() => void backToHub()}
           account={account}
         />
+      ) : (
+        <DailySkeleton t={t} />
       )}
     </PortalRoot>
   );

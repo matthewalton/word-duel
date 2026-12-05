@@ -7,6 +7,7 @@ import { siteCopy } from "@/config/site";
 import { AreaScreen } from "@/features/hub/AreaScreen";
 import { loadVersusSlot } from "@/features/versus/server/data/versusRecord";
 import { VersusArea } from "@/features/versus/VersusArea";
+import { VersusSkeleton } from "@/features/versus/VersusSkeleton";
 import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
@@ -21,7 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */
 export default function VersusPage() {
   return (
-    <Suspense fallback={<AreaFallback screen="versus" />}>
+    <Suspense
+      fallback={
+        <AreaFallback screen="versus">
+          <VersusSkeleton />
+        </AreaFallback>
+      }
+    >
       <Area />
     </Suspense>
   );

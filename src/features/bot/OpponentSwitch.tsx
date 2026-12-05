@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
-import { type Opponent, OPPONENTS } from "./botChoice";
+import { type Opponent, OPPONENTS } from "./opponents";
 
 import b from "./bot.module.css";
 

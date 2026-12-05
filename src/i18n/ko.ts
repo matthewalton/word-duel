@@ -161,6 +161,7 @@ export const ko = {
     studyLine: "내 단어장",
     leaderboard: "순위표",
     leaderboardLine: "최고 기록",
+    loading: "불러오는 중…",
   },
   leaderboard: {
     title: "순위표",
