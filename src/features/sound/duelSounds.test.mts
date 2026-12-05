@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { Outcome } from "../../game/types.ts";
-import { duelSounds, type SoundView } from "./duelSounds.ts";
+import { duelSounds, soloResult, type SoundView } from "./duelSounds.ts";
 
 const view = (over: Partial<SoundView> = {}): SoundView => ({
   versus: false,
@@ -267,5 +267,32 @@ describe("duelSounds", () => {
 
       assert.deepEqual(duelSounds(v, v), []);
     });
+  });
+});
+
+describe("soloResult", () => {
+  const over = { phase: "gameOver" as const, newBest: false, dailyTotal: null };
+
+  it("is nothing while the duel is on", () => {
+    assert.equal(soloResult({ ...over, phase: "resolving" }), null);
+  });
+
+  it("wins on a new best and loses otherwise", () => {
+    assert.equal(soloResult({ ...over, newBest: true }), "win");
+    assert.equal(soloResult(over), "lose");
+  });
+
+  it("ends a daily challenge on dailyDone, never lose", () => {
+    assert.equal(soloResult({ ...over, dailyTotal: 10 }), "dailyDone");
+  });
+
+  it("plays dailyDone once at a daily challenge's end", () => {
+    assert.deepEqual(
+      duelSounds(
+        view({ phase: "resolving" }),
+        view({ phase: "gameOver", result: "dailyDone" }),
+      ),
+      ["dailyDone"],
+    );
   });
 });

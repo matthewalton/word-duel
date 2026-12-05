@@ -110,6 +110,44 @@
   margin: 4px 0 0;
 }
 
+/*
+ * A daily challenge's end, DAILY DONE (round 45, option A): the dark panel
+ * inside the white board, light text, a gold title, and the review rows as
+ * white cards so their own colours keep their contrast.
+ */
+.dark {
+  color: var(--board);
+  background: var(--screen);
+}
+
+.dark .title {
+  color: var(--accent);
+}
+
+.dark .heading,
+.dark .note {
+  color: var(--line);
+}
+
+.dark .back {
+  --btn-ink: var(--board);
+  --btn-hover-edge: var(--accent);
+}
+
+.dark .list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10px * var(--s));
+}
+
+.dark .row {
+  padding: calc(10px * var(--s)) calc(16px * var(--s));
+  color: var(--ink);
+  background: var(--board);
+  border: 0;
+  box-shadow: 4px 4px 0 #000;
+}
+
 .review {
   display: flex;
   flex-direction: column;

@@ -4,28 +4,45 @@ import { RULES } from "@/config/game";
 import type { DuelState } from "@/game/duel";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
+import { DailyProgress } from "../daily/DailySquares";
 
 import styles from "./game.module.css";
 
 /** A score as the four digits the game shows (0110). */
 const padScore = (score: number) => String(score).padStart(4, "0");
 
-/** Top of the board: your hearts, the score, and stage progress underneath. */
+/** Your hearts, the heart that just broke breaking. */
+function YourHearts({ state }: { state: DuelState }) {
+  const t = useTranslations();
+
+  const { hearts, maxHearts, hurtKey } = state;
+  // The heart that just broke is the first empty slot of your row.
+  const breaking = hurtKey ? hearts.you : null;
+
+  return (
+    <div className={styles.hudSide}>
+      <span className={styles.hudLabel}>{t("you")}</span>
+      <HeartRow
+        count={hearts.you}
+        max={maxHearts}
+        color="var(--player)"
+        breakingIndex={breaking}
+        fxKey={hurtKey}
+        label={t("heartsAria", {
+          who: t("you"),
+          n: hearts.you,
+          max: maxHearts,
+        })}
+      />
+    </div>
+  );
+}
+
+/** Top of the board: your hearts, the score, and stage progress underneath (a daily challenge's squares instead). */
 export function Hud({ state }: { state: DuelState }) {
   const t = useTranslations();
 
-  const {
-    hearts,
-    maxHearts,
-    outcome,
-    animating,
-    hurtKey,
-    fxKey,
-    phase,
-    stage,
-  } = state;
-  // The heart that just broke is the first empty slot of your row.
-  const breaking = hurtKey ? hearts.you : null;
+  const { outcome, animating, fxKey, phase, stage } = state;
   // The points just scored: this outcome's, or on a Matching pairs board the latest right pair still animating.
   const pair = animating.findLast((a) => a.reason === "correct");
   const scored =
@@ -42,21 +59,8 @@ export function Hud({ state }: { state: DuelState }) {
   return (
     <>
       <div className={styles.hud}>
-        <div className={styles.hudSide}>
-          <span className={styles.hudLabel}>{t("you")}</span>
-          <HeartRow
-            count={hearts.you}
-            max={maxHearts}
-            color="var(--player)"
-            breakingIndex={breaking}
-            fxKey={hurtKey}
-            label={t("heartsAria", {
-              who: t("you"),
-              n: hearts.you,
-              max: maxHearts,
-            })}
-          />
-        </div>
+        {/* A daily challenge has no hearts of yours (round 45, option A). */}
+        {state.dailyTotal == null && <YourHearts state={state} />}
         <div className={styles.scoreBox} aria-live="polite">
           {state.practice || state.dailyTotal != null ? (
             <span className={styles.best}>
@@ -84,8 +88,12 @@ export function Hud({ state }: { state: DuelState }) {
           </span>
         </div>
       </div>
-      {/* A Matching pairs board is the stage, with its own fuse instead of a bar. */}
-      {!state.round.board && <StageProgress state={state} stage={stage} />}
+      {/* A daily challenge shows its items instead of stages; a Matching pairs board is the stage, with its own fuse instead of a bar. */}
+      {state.dailyTotal != null ? (
+        <DailyProgress state={state} />
+      ) : (
+        !state.round.board && <StageProgress state={state} stage={stage} />
+      )}
     </>
   );
 }

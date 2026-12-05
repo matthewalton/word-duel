@@ -38,8 +38,10 @@ export function resolveRound(state: DuelState, action: Resolve): DuelState {
   }
 
   const hearts = { ...state.hearts };
+  // A daily challenge has no hearts of yours: a miss is marked and the run goes on to its last item.
+  const daily = state.dailyTotal != null;
 
-  if (action.loser) {
+  if (action.loser && !(daily && action.loser === "you")) {
     hearts[action.loser] = Math.max(0, hearts[action.loser] - 1);
   }
 
@@ -98,7 +100,7 @@ export function resolveRound(state: DuelState, action: Resolve): DuelState {
   const newBest =
     gameOver &&
     !state.practice &&
-    state.dailyTotal == null &&
+    !daily &&
     state.best != null &&
     score > state.best;
   const played: PlayedRound = {

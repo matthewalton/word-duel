@@ -17,6 +17,7 @@ export const DUEL_SOUND_NAMES = [
   "tick",
   "win",
   "lose",
+  "dailyDone",
   "rivalJoined",
 ] as const satisfies readonly string[];
 
@@ -166,6 +167,17 @@ export const SOUNDS: Record<SoundName, Voice[]> = {
       level: 0.45,
     },
     triangle(C3, 480, 400, 0.4),
+  ],
+  /** A daily challenge's end, DAILY DONE: a quick rising arpeggio, its top note held over a bass. */
+  dailyDone: [
+    square(G4, 0, 80, 0.45),
+    square(C5, 80, 80, 0.45),
+    square(E5, 160, 80, 0.45),
+    square(G5, 240, 80, 0.45),
+    square(C6, 320, 80, 0.45),
+    square(E6, 400, 420, 0.45),
+    triangle(C4, 0, 400, 0.45),
+    triangle(G3, 400, 420, 0.45),
   ],
   /** Versus: the rival joins your room, a two-note doorbell. */
   rivalJoined: [triangle(B5, 0, 120, 0.5), triangle(E6, 120, 240, 0.5)],

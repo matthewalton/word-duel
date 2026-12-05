@@ -1,5 +1,5 @@
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
-import { type DuelState, isDailyDone } from "@/game/duel";
+import type { DuelState } from "@/game/duel";
 import type { LanguagePack } from "@/packs/types";
 
 import { GameOverCoach } from "../coach/GameOverCoach";
@@ -34,14 +34,7 @@ export function DuelGameOver({
       pack={pack}
       onStart={onStart}
       onBack={onMenu}
-      daily={
-        daily ? (
-          <DailyResult
-            status={dailyLoad?.status ?? null}
-            asked={isDailyDone(state)}
-          />
-        ) : null
-      }
+      daily={daily ? <DailyResult state={state} load={dailyLoad} /> : null}
       coach={
         <GameOverCoach
           game={duelCoachGame(state)}

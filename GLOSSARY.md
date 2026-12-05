@@ -184,7 +184,7 @@ A duel, for an account, that asks only its missed items for one prompt kind, any
 _Avoid_: Training, review mode, missed mode
 
 **Daily challenge**:
-A duel, for an account, over a fixed set of 10 Word Strike items per language pack (Normal tiers, target to base), the same for every player on a UTC day and in the same order. It counts as done once all 10 have been asked, win or lose; losing all hearts early ends it as not done and it can be tried again. Its rounds go into word history, but it never keeps a best score; the HUD and game over show DAILY. Started from the DAILY card on the hub; guests see the card with a sign-in prompt.
+A duel, for an account, over a fixed set of 10 Word Strike items per language pack (Normal tiers, target to base), the same for every player on a UTC day and in the same order. It has no hearts of the player's: every run is one go at all 10 items, a miss (wrong or out of time) marks that item's square red and the run carries on, and it always ends on DAILY DONE with the streak, never GAME OVER. It counts as done once all 10 have been asked; leaving before the last item doesn't count, and the day can be started again. Its rounds go into word history, but it never keeps a best score; the HUD shows DAILY and 10 squares, one per item, in place of the stage bar. Started from the DAILY card on the hub; guests see the card with a sign-in prompt.
 _Avoid_: Daily duel, daily quiz
 
 **Streak**:

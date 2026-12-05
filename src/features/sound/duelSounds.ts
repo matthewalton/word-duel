@@ -4,6 +4,7 @@
  * in the reducer and controllers and this can be tested in Node.
  */
 import { FUSE_TICK_FROM } from "../../config/game.ts";
+import type { DuelState } from "../../game/duel.ts";
 import type { Outcome, Phase } from "../../game/types.ts";
 import type { SoundName } from "./soundBank.ts";
 
@@ -19,9 +20,29 @@ export interface SoundView {
   lockedOut: boolean;
   /**
    * How the duel ended, set only at game over: solo wins on a NEW BEST!,
-   * versus when this player won. Null while the duel is on.
+   * versus when this player won, and a daily challenge always reaches
+   * DAILY DONE. Null while the duel is on.
    */
-  result: "win" | "lose" | null;
+  result: "win" | "lose" | "dailyDone" | null;
+}
+
+/**
+ * How a solo duel ended, for its last sound: a daily challenge is always
+ * DAILY DONE, otherwise a NEW BEST! wins. A guest or practice duel never has
+ * a new best, so it ends on lose.
+ */
+export function soloResult(
+  state: Pick<DuelState, "phase" | "newBest" | "dailyTotal">,
+): SoundView["result"] {
+  if (state.phase !== "gameOver") {
+    return null;
+  }
+
+  if (state.dailyTotal != null) {
+    return "dailyDone";
+  }
+
+  return state.newBest ? "win" : "lose";
 }
 
 /** The sound for an outcome as the band shows it: STAGE over COMEBACK over CORRECT in solo. */

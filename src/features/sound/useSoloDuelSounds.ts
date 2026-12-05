@@ -1,3 +1,4 @@
+import { soloResult } from "@/features/sound/duelSounds";
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
 import type { DuelState } from "@/game/duel";
 
@@ -11,8 +12,6 @@ export function useSoloDuelSounds(state: DuelState, fuseLit: number) {
     outcome: state.outcome,
     fuseLit,
     lockedOut: false,
-    // A guest or practice duel never has a new best, so it always ends on lose.
-    result:
-      state.phase === "gameOver" ? (state.newBest ? "win" : "lose") : null,
+    result: soloResult(state),
   });
 }

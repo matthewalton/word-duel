@@ -6,6 +6,7 @@ import type { Account } from "@/features/account/useAccount";
 import { missedIds } from "@/features/coach/gameOverReads";
 import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import { useDailyStatus } from "@/features/daily/useDailyStatus";
+import { missesOf } from "@/game/duel";
 import type {
   Difficulty,
   Direction,
@@ -96,9 +97,9 @@ export function Duel({
         />
       )}
       <DuelModeBar state={state} onMenu={onMenu} />
-      {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}
+      {/* The two jolts are alike; taking turns on each miss replays it back to back, in every mode (a daily challenge breaks no heart of yours). */}
       <div
-        className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
+        className={`${styles.board} ${lost ? (missesOf(state.rounds).length % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
       >
         <NamePlate
           name={daily ? t("daily.tag") : modeName(t, minigame.id).toUpperCase()}

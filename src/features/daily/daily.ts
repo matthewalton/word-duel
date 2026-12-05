@@ -3,6 +3,7 @@
  * streak. Relative imports keep it loadable by `node --test` and the server.
  */
 import { DAILY_ITEMS } from "../../config/game.ts";
+import type { DuelState } from "../../game/duel.ts";
 import {
   buildRound,
   promptCards,
@@ -61,6 +62,30 @@ export function dailyDraw(pack: LanguagePack, day: string): RoundDraw {
       // The set is the same for everyone, so missed items are not woven in.
     },
   };
+}
+
+/** One square of a daily challenge's progress: an item right, missed, being asked, or still to come. */
+export type DailySquare = "right" | "missed" | "now" | "toCome";
+
+/**
+ * A daily challenge's progress, one square per item. A square fills as soon
+ * as its round is resolved; the next is "now" only once it is asked or about
+ * to be (the ready screen, the countdown), never during a band or at the end.
+ */
+export function dailySquares(
+  state: Pick<DuelState, "dailyTotal" | "rounds" | "phase">,
+): DailySquare[] {
+  const asking = state.phase !== "resolving" && state.phase !== "gameOver";
+
+  return Array.from({ length: state.dailyTotal ?? 0 }, (_, i) => {
+    const played = state.rounds.at(i);
+
+    if (played) {
+      return played.reason === "correct" ? "right" : "missed";
+    }
+
+    return asking && i === state.rounds.length ? "now" : "toCome";
+  });
 }
 
 /** The parts of a sent duel that decide whether it is a valid daily run. */

@@ -1,0 +1,94 @@
+/*
+ * The daily challenge's squares and its DAILY DONE result (design canvas
+ * round 45, option A; source board DdKit).
+ */
+
+.squares {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: calc(3px * var(--s));
+  height: calc(10px * var(--s));
+}
+
+.squares > span {
+  background: var(--track);
+}
+
+.squares > .right,
+.smallSquares > .right {
+  background: var(--player);
+}
+
+.squares > .missed,
+.smallSquares > .missed {
+  background: var(--rival);
+}
+
+.squares > .now {
+  background: var(--accent);
+}
+
+/* At the end, on the dark panel: every square is filled, so the to-come colour never shows. */
+.smallSquares {
+  display: flex;
+  gap: calc(3px * var(--s));
+}
+
+.smallSquares > span {
+  width: calc(16px * var(--s));
+  height: calc(16px * var(--s));
+
+  /* The to-come colour on the dark panel (DdKit); never seen, as every item is asked by the end. */
+  background: #4a4163;
+}
+
+@media (width < 600px) {
+  .smallSquares > span {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.count {
+  display: flex;
+  gap: calc(10px * var(--s));
+  align-items: center;
+  font-size: calc(17px * var(--s));
+  font-weight: 700;
+}
+
+.streak {
+  display: flex;
+  gap: calc(7px * var(--s));
+  align-items: center;
+  font-size: calc(46px * var(--s));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+
+/* While the streak loads: the row keeps its size, so nothing moves when it arrives. */
+.placeholder {
+  visibility: hidden;
+}
+
+/* The flame's orange; its core is the accent gold. */
+.flame {
+  flex: none;
+  width: calc(30px * var(--s));
+  height: calc(38.5px * var(--s));
+  color: #ff8a3d;
+}
+
+@media (width < 600px) {
+  .streak {
+    font-size: 40px;
+  }
+
+  .flame {
+    width: 28px;
+    height: 36px;
+  }
+}

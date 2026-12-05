@@ -225,12 +225,18 @@ export const en = {
     next: "{streak} · next in {time}",
     hours: "{h}h",
     minutes: "{m}m",
-    /** Game over: the streak after this run, and what a lost run means. */
-    streakNow: "STREAK {n}",
+    /** The squares under the HUD: how many of the day's items were asked so far. */
+    askedAria: "{n} of {total} asked",
+    /** The end of a run, in place of GAME OVER. */
+    done: "DAILY DONE",
+    /** The end's small squares and their count: items right of the day's set. */
+    rightAria: "{n} of {total} right",
+    count: "{n}/{total}",
+    /** The end: the streak after this run, beside the flame. */
+    day: "DAY {n}",
     /** A run that asked every item but ended after the day changed. */
     dayChanged:
       "The day changed before you finished, so this run didn't count.",
-    notDone: "Not done: answer all {n} to count. Try again.",
   },
   /**
    * Stik the stats coach: the hub and game over tips and their buttons.

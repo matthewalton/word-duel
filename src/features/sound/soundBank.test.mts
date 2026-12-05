@@ -37,6 +37,7 @@ const LIMITS: Record<DuelSoundName, number> = {
     FUSE_SEGMENTS,
   win: 1_000,
   lose: 1_000,
+  dailyDone: 1_000,
   rivalJoined: 1_000,
 };
 

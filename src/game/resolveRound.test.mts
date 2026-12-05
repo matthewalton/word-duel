@@ -104,3 +104,38 @@ describe("resolveRound", () => {
     assert.equal(after.best, 30);
   });
 });
+
+describe("resolveRound in a daily challenge", () => {
+  /** A daily of 10 items, played through `misses` misses in a row. */
+  function missedInARow(misses: number): DuelState {
+    let state = playing({ dailyTotal: 10 });
+
+    for (let i = 0; i < misses; i++) {
+      state = resolveRound(
+        { ...state, phase: "playing" },
+        { loser: "you", reason: "timeout", at: 1000 + i },
+      );
+    }
+
+    return state;
+  }
+
+  it("keeps going after more misses than a duel has hearts", () => {
+    const after = missedInARow(4);
+
+    assert.equal(after.outcome?.gameOver, false);
+    assert.equal(after.rounds.length, 4);
+    assert.equal(after.hearts.you, playing().hearts.you);
+  });
+
+  it("still breaks the miss's heart for its band and flash", () => {
+    assert.equal(missedInARow(1).hurtKey, 1);
+  });
+
+  it("ends on the 10th item, whatever was missed", () => {
+    const ninth = missedInARow(9);
+
+    assert.equal(ninth.outcome?.gameOver, false);
+    assert.equal(missedInARow(10).outcome?.gameOver, true);
+  });
+});

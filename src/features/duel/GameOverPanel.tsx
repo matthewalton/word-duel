@@ -10,25 +10,32 @@ import { ReviewList } from "./ReviewList";
 import game from "./game.module.css";
 import styles from "./gameOver.module.css";
 
-/** A duel's score, with its PRACTICE or DAILY tag, or NEW BEST. */
+/** A duel's score, with its PRACTICE tag or NEW BEST. */
 function DuelScore({ state }: { state: DuelState }) {
   const t = useTranslations();
-
-  const tag = state.practice
-    ? t("practice.tag")
-    : state.dailyTotal != null
-      ? t("daily.tag")
-      : null;
 
   return (
     <>
       {t("finalScore", { score: state.score })}
-      {tag ? (
-        <span className={styles.tag}>{tag}</span>
+      {state.practice ? (
+        <span className={styles.tag}>{t("practice.tag")}</span>
       ) : (
         state.newBest && <span className={styles.newBest}>{t("newBest")}</span>
       )}
     </>
+  );
+}
+
+/** The pack's game-over phrase under the score, if it has one. */
+function GameOverPhrase({ pack }: { pack: PackShell }) {
+  const target = pack.meta.target;
+
+  return (
+    pack.feedback.gameOver && (
+      <span className={styles.phrase} lang={target.code} dir={target.dir}>
+        {pack.feedback.gameOver}
+      </span>
+    )
   );
 }
 
@@ -51,7 +58,7 @@ export function GameOverPanel({
   pack: PackShell;
   onStart: () => void;
   onBack: () => void;
-  /** A daily challenge's streak, in place of the pack's game-over phrase. */
+  /** A daily challenge's result (its squares and streak), in place of the score and the pack's game-over phrase. */
   daily: ReactNode;
   /** Stik's coach row, between the result and the review list. */
   coach: ReactNode;
@@ -61,34 +68,35 @@ export function GameOverPanel({
 }) {
   const t = useTranslations();
 
-  const target = pack.meta.target;
   const misses = missesOf(state.rounds);
+  // A daily challenge always ends on DAILY DONE, on the dark panel of round 45.
+  const dailyDone = isDailyDone(state);
 
   return (
-    <div className={styles.panel} role="status">
+    <div
+      className={`${styles.panel} ${dailyDone ? styles.dark : ""}`}
+      role="status"
+    >
       <div className={styles.column}>
         <div
           className={`${styles.header} ${misses.length === 0 ? styles.alone : ""}`}
         >
-          <span className={styles.title}>{t("gameOver")}</span>
+          <span className={styles.title}>
+            {dailyDone ? t("daily.done") : t("gameOver")}
+          </span>
           <span className={styles.summary}>
-            <span className={styles.score}>
-              {result ?? <DuelScore state={state} />}
-            </span>
-            {daily ??
-              (pack.feedback.gameOver && (
-                <span
-                  className={styles.phrase}
-                  lang={target.code}
-                  dir={target.dir}
-                >
-                  {pack.feedback.gameOver}
+            {daily ?? (
+              <>
+                <span className={styles.score}>
+                  {result ?? <DuelScore state={state} />}
                 </span>
-              ))}
+                <GameOverPhrase pack={pack} />
+              </>
+            )}
           </span>
           <span className={styles.action}>
             {/* A finished daily challenge has nothing to play again. */}
-            {isDailyDone(state) ? (
+            {dailyDone ? (
               <Button
                 variant="outlined"
                 className={styles.back}
