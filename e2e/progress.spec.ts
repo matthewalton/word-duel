@@ -13,11 +13,16 @@ import {
 } from "./fixtures/duel";
 import { PACK } from "./fixtures/guest";
 import { seedHistory, WORDS, wrong } from "./fixtures/history";
+import { expectHydrated } from "./fixtures/hydration";
 import { test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
-import { openWordbook, wordRow, wrongAnswer } from "./fixtures/wordbook";
+import { practiseButton, wordRow, wrongAnswer } from "./fixtures/wordbook";
 
-test("a game's misses go into the Wordbook", async ({ page }) => {
+test("a game's misses go into the Wordbook", async ({ page, isMobile }) => {
+  test.slow(
+    isMobile,
+    "A whole game, then the Wordbook and an opened row: past 30s on a CI phone",
+  );
   const input = page.getByRole("textbox", { name: en.inputLabel });
   const go = page.getByRole("button", { name: en.go });
 
@@ -52,9 +57,13 @@ test("Study practises the missed words", async ({ page, signedIn }) => {
   await seedHistory(signedIn.id, [
     { daysAgo: 0, rounds: missed.map((w) => wrong(w)) },
   ]);
-  // Straight to the Wordbook, not through the hub's STUDY card, until #468 is fixed.
-  await openWordbook(page);
-  await page.getByRole("button", { name: en.practice.button }).click();
+  const study = page.getByRole("link", { name: new RegExp(en.nav.study) });
+
+  await page.goto("/");
+  await expectHydrated(study);
+  await study.click();
+  await expect(page).toHaveURL("/wordbook");
+  await practiseButton(page).click();
   await page
     .getByRole("dialog", { name: en.practice.chooserTitle })
     .getByRole("link", {

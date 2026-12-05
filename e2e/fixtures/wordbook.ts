@@ -21,13 +21,24 @@ export const wrongAnswer = (page: Page, given: string) =>
     .filter({ hasText: new RegExp(`^${escapeRegExp(given)}`) });
 
 /**
+ * The Wordbook's PRACTISE MISSED WORDS, never the hub coach's button of the
+ * same name: right after STUDY the hub is still on screen, then it is kept,
+ * hidden, in the page (#468).
+ */
+export const practiseButton = (page: Page) =>
+  page
+    .getByRole("main")
+    .filter({
+      has: page.getByRole("tablist", { name: en.wordbook.tabsLabel }),
+    })
+    .getByRole("button", { name: en.practice.button });
+
+/**
  * Opens the Wordbook and waits until PRACTISE MISSED WORDS is enabled: the
  * page has hydrated and read its counts, so the order and filters take a
  * change. The player has missed words.
  */
 export async function openWordbook(page: Page, path = "/wordbook") {
   await page.goto(path);
-  await expect(
-    page.getByRole("button", { name: en.practice.button }),
-  ).toBeEnabled();
+  await expect(practiseButton(page)).toBeEnabled();
 }
